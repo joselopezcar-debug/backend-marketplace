@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
+const Category = require('./Category');
 
 const Product = sequelize.define('Product', {
   id: {
@@ -10,24 +11,35 @@ const Product = sequelize.define('Product', {
   nombre: {
     type: DataTypes.STRING(100),
     allowNull: false,
-    validate: {
-      notEmpty: true
-    }
+    validate: { notEmpty: true }
   },
   precio: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: false,
-    validate: {
-      min: 0
-    }
+    validate: { min: 0 }
   },
   descripcion: {
     type: DataTypes.TEXT,
     allowNull: true
+  },
+  ImageUrl: {
+    type: DataTypes.STRING(500),
+    allowNull: true
+  },
+  CategoryId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: Category,
+      key: 'id'
+    }
   }
 }, {
   tableName: 'products',
   timestamps: true
 });
+
+Category.hasMany(Product, { foreignKey: 'CategoryId' });
+Product.belongsTo(Category, { foreignKey: 'CategoryId' });
 
 module.exports = Product;
